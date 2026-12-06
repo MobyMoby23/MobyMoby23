@@ -335,7 +335,11 @@ $('tabs').addEventListener('click', (e) => {
 
 $('reloadBtn').addEventListener('click', () => {
   const f = $('previewFrame');
-  if (f.dataset.src) f.src = f.dataset.src;
+  // Even if MobyCode hasn't detected that Expo is up, try loading it.
+  const url = f.dataset.src || state.preview.webUrl || 'http://localhost:8081';
+  f.dataset.src = url;
+  f.src = url;
+  $('phoneEmpty').hidden = true;
 });
 $('previewToggle').addEventListener('click', async () => {
   if (!state.current) return;
