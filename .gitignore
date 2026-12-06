@@ -20,3 +20,6 @@ Packages/
 
 # macOS
 .DS_Store
+
+# MobyCode
+node_modules/

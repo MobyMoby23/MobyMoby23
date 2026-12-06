@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "defaultMode": "acceptEdits",
+    "allow": ["Bash(ls:*)", "Bash(dir:*)", "Bash(git status:*)", "Bash(git diff:*)", "Bash(git log:*)", "WebSearch", "WebFetch"],
+    "deny": ["Bash(git commit:*)", "Bash(git reset:*)", "Bash(git checkout:*)", "Bash(git push:*)"]
+  }
+}

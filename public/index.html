@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MobyCode</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="logo">◆</span> MobyCode</div>
+    <div class="project-title" id="projectTitle"></div>
+    <div class="top-actions">
+      <button class="ghost" id="openFolderBtn" hidden>Open folder</button>
+      <button class="ghost" id="settingsBtn">Settings</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <button class="primary wide" id="newProjectBtn">+ New app</button>
+      <div class="side-label">Your apps</div>
+      <ul id="projectList" class="project-list"></ul>
+      <div class="side-foot" id="healthFoot"></div>
+    </aside>
+
+    <main class="chat" id="chatPane">
+      <div class="messages" id="messages"></div>
+      <form class="composer" id="composer">
+        <div class="attachments" id="attachments"></div>
+        <textarea id="input" rows="3" placeholder="Describe your app or the change you want… (Enter to send, Shift+Enter for a new line). You can paste screenshots."></textarea>
+        <div class="composer-row">
+          <label class="ghost small file-btn">📎 Image<input type="file" id="fileInput" accept="image/*" multiple hidden></label>
+          <span class="status" id="workStatus"></span>
+          <button type="button" class="danger" id="stopBtn" hidden>Stop</button>
+          <button type="submit" class="primary" id="sendBtn">Send</button>
+        </div>
+      </form>
+    </main>
+
+    <section class="side-panel" id="sidePanel">
+      <nav class="tabs" id="tabs">
+        <button data-tab="preview" class="active">Preview</button>
+        <button data-tab="phone">iPhone</button>
+        <button data-tab="history">Checkpoints</button>
+        <button data-tab="logs">Logs</button>
+        <button data-tab="publish">Publish</button>
+      </nav>
+
+      <div class="tab-body" data-body="preview">
+        <div class="preview-bar">
+          <span class="dot" id="previewDot"></span><span id="previewStatus">Stopped</span>
+          <span class="spacer"></span>
+          <button class="ghost small" id="reloadBtn">Reload</button>
+          <button class="ghost small" id="previewToggle">Start</button>
+        </div>
+        <div class="phone-wrap">
+          <div class="phone">
+            <div class="statusbar"><span>9:41</span><div class="notch"></div><span class="sb-icons">▂▄▆ ᯤ ▭</span></div>
+            <iframe id="previewFrame" title="App preview"></iframe>
+            <div class="homebar"><span></span></div>
+            <div class="phone-empty" id="phoneEmpty">Preview not running</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-body" data-body="phone" hidden>
+        <div class="card">
+          <h3>Run it on your iPhone</h3>
+          <ol>
+            <li>Install <b>Expo Go</b> from the App Store.</li>
+            <li>Connect your iPhone to the <b>same Wi-Fi</b> as this PC.</li>
+            <li>Open the iPhone <b>Camera</b> and scan this code.</li>
+          </ol>
+          <div class="qr" id="qr"></div>
+          <code class="exp-url" id="expUrl"></code>
+          <p class="hint">Won't connect? Windows Firewall may be blocking Node.js. Allow it on
+            <i>Private networks</i>, or turn on <b>Tunnel mode</b> in Settings, which works over any network.</p>
+        </div>
+      </div>
+
+      <div class="tab-body" data-body="history" hidden>
+        <p class="hint pad">Every AI turn is saved. Restoring creates a new checkpoint, so you can always go forward again.</p>
+        <ul class="checkpoints" id="checkpoints"></ul>
+      </div>
+
+      <div class="tab-body" data-body="logs" hidden>
+        <div class="preview-bar">
+          <span>Expo dev server output</span><span class="spacer"></span>
+          <button class="primary small" id="fixBtn">Ask Claude to fix errors</button>
+        </div>
+        <pre class="logs" id="logs"></pre>
+      </div>
+
+      <div class="tab-body" data-body="publish" hidden>
+        <div id="publishExpo">
+          <div class="card">
+            <h3>1 · App details</h3>
+            <label>App name <input id="cfgName"></label>
+            <label>Bundle ID <input id="cfgBundle" placeholder="com.yourname.appname"></label>
+            <label>Version <input id="cfgVersion" placeholder="1.0.0"></label>
+            <button class="primary small" id="cfgSave">Save</button>
+          </div>
+          <div class="card">
+            <h3>2 · Accounts (one time)</h3>
+            <p class="hint">You need an <b>Apple Developer Program</b> membership (US$99/yr) and a free
+              <b>Expo account</b> (expo.dev). EAS builds your app in the cloud, so no Mac needed.</p>
+            <button class="ghost small" data-publish="login">Log in to Expo</button>
+          </div>
+          <div class="card">
+            <h3>3 · Build &amp; send to TestFlight</h3>
+            <p class="hint">Opens a terminal that builds the app on Expo's servers and uploads it to App Store Connect.
+              The first run asks for your Apple ID and sets up certificates automatically.
+              After that, finish the listing at appstoreconnect.apple.com and submit it for review.</p>
+            <button class="primary small" data-publish="build">Build for App Store</button>
+            <button class="ghost small" data-publish="submit">Re-submit latest build</button>
+          </div>
+          <div class="card">
+            <h3>Quick updates (optional)</h3>
+            <p class="hint">For JavaScript-only changes, push an over-the-air update to installed apps without a new review.
+              Needs <code>expo-updates</code>. Ask Claude to "set up EAS Update" first.</p>
+            <button class="ghost small" data-publish="update">Publish OTA update</button>
+          </div>
+          <pre class="logs short" id="publishOut" hidden></pre>
+        </div>
+        <div id="publishSwift" hidden>
+          <div class="card">
+            <h3>SwiftUI apps on Windows</h3>
+            <p class="hint">There's no live preview for native Swift on Windows. To check that it compiles,
+              push the project folder to a GitHub repository. The included workflow builds it on a free GitHub Mac
+              runner. Paste any errors back into the chat. To sign and ship it, you'll need a Mac (or a cloud Mac) with Xcode.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- New project dialog -->
+  <dialog id="newDialog">
+    <form method="dialog" id="newForm">
+      <h2>New app</h2>
+      <label>Name <input id="newName" placeholder="Habit Tracker" required maxlength="60"></label>
+      <div class="type-pick">
+        <label class="type-card"><input type="radio" name="type" value="expo" checked>
+          <b>Expo (React Native)</b><span>Live preview here and on your iPhone. Ships to the App Store through EAS. Recommended.</span></label>
+        <label class="type-card"><input type="radio" name="type" value="swiftui">
+          <b>Native SwiftUI</b><span>Code only on Windows: no preview. Compile with a GitHub Mac runner.</span></label>
+      </div>
+      <pre class="logs short" id="createLog" hidden></pre>
+      <div class="dialog-actions">
+        <button value="cancel" class="ghost" id="newCancel">Cancel</button>
+        <button type="submit" class="primary" id="newCreate">Create</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Settings dialog -->
+  <dialog id="settingsDialog">
+    <form method="dialog">
+      <h2>Settings</h2>
+      <label>Claude model
+        <select id="setModel">
+          <option value="">Default (whatever Claude Code uses)</option>
+          <option value="opus">Opus: smartest, uses your limits faster</option>
+          <option value="sonnet">Sonnet: fast and capable</option>
+          <option value="haiku">Haiku: quickest, for small tweaks</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="setTunnel"> Tunnel mode for iPhone preview (works off your Wi-Fi; slower)</label>
+      <label class="check"><input type="checkbox" id="setFullAuto"> Full auto: let Claude run any command without restrictions (riskier)</label>
+      <div class="health" id="healthInfo"></div>
+      <div class="dialog-actions">
+        <button value="close" class="primary">Done</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>

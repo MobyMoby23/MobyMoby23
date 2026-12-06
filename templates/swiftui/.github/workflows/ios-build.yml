@@ -1,0 +1,21 @@
+# Compiles the app on a GitHub-hosted Mac on every push, so you can check that
+# Swift written on Windows actually builds. Signing and App Store upload need
+# an Apple Developer account. See the MobyCode README.
+name: iOS build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate Xcode project
+        run: xcodegen generate
+      - name: Build for the iOS Simulator
+        run: |
+          set -o pipefail
+          SCHEME=$(ls -d *.xcodeproj | sed 's/.xcodeproj//')
+          xcodebuild -project "$SCHEME.xcodeproj" -scheme "$SCHEME" \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO build | tail -200
