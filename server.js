@@ -53,7 +53,7 @@ function need(req) {
 // ---------- Health & settings ----------
 app.get('/api/health', wrap(async (req, res) => {
   const [claudeVersion, gitVersion] = await Promise.all([claude.version(), git.available()]);
-  res.json({ claude: claudeVersion, git: gitVersion, node: process.version, platform: process.platform,
+  res.json({ version: require('./package.json').version, claude: claudeVersion, git: gitVersion, node: process.version, platform: process.platform,
     lan: lanAddress(), home: HOME });
 }));
 app.get('/api/settings', (req, res) => res.json(settings()));
@@ -281,7 +281,7 @@ app.post('/api/projects/:id/open-folder', wrap(async (req, res) => {
 
 // ---------- Start ----------
 server.listen(PORT, '127.0.0.1', () => {
-  console.log(`\n  MobyCode is running →  http://localhost:${PORT}\n  Projects folder:        ${HOME}\n`);
+  console.log(`\n  MobyCode v${require('./package.json').version} is running →  http://localhost:${PORT}\n  Program folder:  ${__dirname}\n  Projects folder: ${HOME}\n`);
   if (IS_WIN && !process.env.MOBYCODE_NO_BROWSER) {
     spawn('cmd.exe', ['/c', 'start', '', `http://localhost:${PORT}`], { detached: true, stdio: 'ignore' }).unref();
   }

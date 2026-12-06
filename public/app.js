@@ -306,7 +306,7 @@ async function checkHealth() {
     h.claude ? `<span class="ok">✔ Claude Code ${esc(h.claude)}</span>` :
       `<span class="bad">✖ Claude Code not found. Install it, then run <code>claude</code> once to log in.</span>`,
     h.git ? `<span class="ok">✔ ${esc(h.git)}</span>` : '<span class="bad">✖ Git not found. Install Git for Windows.</span>',
-    `Node ${esc(h.node)} · PC address ${esc(h.lan)}`,
+    `MobyCode v${esc(h.version)} · Node ${esc(h.node)} · PC address ${esc(h.lan)}`,
     `Projects saved in ${esc(h.home)}`,
   ];
   $('healthInfo').innerHTML = lines.join('<br>');

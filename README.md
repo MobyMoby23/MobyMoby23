@@ -33,8 +33,13 @@ Claude plan's normal limits.)
    ```
    Then run `claude` once, choose **log in with your Claude account** (Pro/Max), and exit with `/exit`.
 4. **Expo Go** on your iPhone, from the App Store.
-5. Download this repository (green **Code** button → *Download ZIP*, or `git clone`), and unzip it somewhere
-   such as `Documents\MobyCode`.
+5. **Installing with git** (recommended, because updating is then one double-click). In PowerShell:
+   ```powershell
+   cd $env:USERPROFILE
+   git clone -b claude/sleepy-thompson-6162ie https://github.com/MobyMoby23/MobyMoby23.git MobyCodeApp
+   ```
+   The program lives in `C:\Users\<you>\MobyCodeApp`. Your apps are kept separately in `C:\Users\<you>\MobyCode`.
+   To update later, double-click **`update.bat`** in that folder.
 
 ## Daily use
 
