@@ -193,7 +193,7 @@ app.post('/api/projects/:id/preview/start', wrap(async (req, res) => {
     broadcast({ type: 'preview', projectId: p.id, status: 'starting', line: 'Installing @expo/ngrok for tunnel mode…' });
     await runTool('npm', ['install', '--save-dev', '--no-audit', '--no-fund', '@expo/ngrok'], { cwd: p.dir });
   }
-  res.json(preview.start(p, { tunnel }));
+  res.json(await preview.start(p, { tunnel }));
 }));
 app.post('/api/preview/stop', (req, res) => { preview.stop(); res.json({ ok: true }); });
 app.get('/api/qr', wrap(async (req, res) => {
@@ -287,4 +287,19 @@ server.listen(PORT, '127.0.0.1', () => {
   }
 });
 
-for (const sig of ['SIGINT', 'SIGTERM']) process.on(sig, () => { preview.stop(); process.exit(0); });
+// A second copy (e.g. start.bat double-clicked twice): just open the one already running.
+function onListenError(err) {
+  if (err.code !== 'EADDRINUSE') throw err;
+  if (onListenError.done) return;
+  onListenError.done = true;
+  console.log(`\n  MobyCode is already running. Opening it in your browser: http://localhost:${PORT}`);
+  console.log('  (To restart it, close the other MobyCode window first.)\n');
+  if (IS_WIN) spawn('cmd.exe', ['/c', 'start', '', `http://localhost:${PORT}`], { detached: true, stdio: 'ignore' }).unref();
+  setTimeout(() => process.exit(0), 500);
+}
+server.on('error', onListenError);
+wss.on('error', onListenError);
+
+// Stop Expo with MobyCode, including when its window is closed (SIGHUP on Windows).
+for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP', 'SIGBREAK']) process.on(sig, () => { preview.stop(); process.exit(0); });
+process.on('exit', () => preview.stop());
